@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero" aria-label="Task overview">
+        <div class="hero-copy">
+          <p class="eyebrow">TaskFlow</p>
+          <h1>Daily focus, weekly progress, monthly review.</h1>
+          <p class="hero-note">Add tasks, record time, write what got done, and come back later for clean summaries.</p>
+        </div>
+        <div class="stats" aria-label="Task stats">
+          <div>
+            <span id="statTotal">0</span>
+            <small>Total tasks</small>
+          </div>
+          <div>
+            <span id="statOpen">0</span>
+            <small>Open now</small>
+          </div>
+          <div>
+            <span id="statDone">0</span>
+            <small>Completed</small>
+          </div>
+          <div>
+            <span id="statHours">0m</span>
+            <small>Time logged</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form id="taskForm" class="task-form" aria-label="Add a task">
+          <div class="form-heading">
+            <p class="section-kicker">New task</p>
+            <h2>Capture work</h2>
+          </div>
+          <div class="field title-field">
+            <label for="taskTitle">Task name</label>
+            <input id="taskTitle" name="title" type="text" placeholder="Write project update" required />
+          </div>
+          <div class="field">
+            <label for="taskCategory">Category</label>
+            <select id="taskCategory" name="category">
+              <option>Work</option>
+              <option>Study</option>
+              <option>Personal</option>
+              <option>Admin</option>
+              <option>Health</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="taskDue">Due date</label>
+            <input id="taskDue" name="due" type="date" />
+          </div>
+          <div class="field">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority" name="priority">
+              <option>Medium</option>
+              <option>High</option>
+              <option>Low</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="taskMinutes">Time spent</label>
+            <input id="taskMinutes" name="minutes" type="number" min="0" step="15" placeholder="Minutes" />
+          </div>
+          <div class="field notes-field">
+            <label for="taskWorkDone">Work done / notes</label>
+            <textarea id="taskWorkDone" name="workDone" rows="2" placeholder="Outcome, blocker, link, or quick note"></textarea>
+          </div>
+          <button class="primary-btn" type="submit">Add task</button>
+        </form>
+
+        <div class="main-panel">
+          <section class="controls" aria-label="Task controls">
+            <div class="tabs" role="tablist" aria-label="View">
+              <button class="tab active" type="button" data-view="list">Tasks</button>
+              <button class="tab" type="button" data-view="board">Board</button>
+              <button class="tab" type="button" data-view="review">Reviews</button>
+            </div>
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Search tasks" aria-label="Search tasks" />
+              <select id="statusFilter" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="todo">To do</option>
+                <option value="progress">In progress</option>
+                <option value="done">Done</option>
+              </select>
+              <select id="priorityFilter" aria-label="Filter by priority">
+                <option value="all">All priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+              <select id="sortSelect" aria-label="Sort tasks">
+                <option value="newest">Newest first</option>
+                <option value="due">Due date</option>
+                <option value="priority">Priority</option>
+                <option value="time">Most time</option>
+              </select>
+              <button id="resetFilters" class="ghost-btn" type="button">Reset</button>
+              <button id="exportData" class="ghost-btn" type="button">Export</button>
+            </div>
+          </section>
+
+          <section id="listView" class="list-view" aria-label="Task list"></section>
+
+          <section id="boardView" class="board-view hidden" aria-label="Task board">
+            <div class="column" data-column="todo">
+              <h2>To do</h2>
+              <div class="column-list" id="todoColumn"></div>
+            </div>
+            <div class="column" data-column="progress">
+              <h2>In progress</h2>
+              <div class="column-list" id="progressColumn"></div>
+            </div>
+            <div class="column" data-column="done">
+              <h2>Done</h2>
+              <div class="column-list" id="doneColumn"></div>
+            </div>
+          </section>
+
+          <section id="reviewView" class="review-view hidden" aria-label="Work reviews">
+          <div class="review-toolbar">
+            <div>
+              <p class="section-kicker">Review center</p>
+              <h2 id="reviewTitle">Today</h2>
+            </div>
+            <div class="review-controls">
+              <div class="period-tabs" aria-label="Review period">
+                <button class="period-tab active" type="button" data-period="day">Day</button>
+                <button class="period-tab" type="button" data-period="week">Week</button>
+                <button class="period-tab" type="button" data-period="month">Month</button>
+              </div>
+              <label class="date-picker" for="reviewDate">
+                Pick date
+                <input id="reviewDate" type="date" />
+              </label>
+            </div>
+          </div>
+
+          <div class="review-summary" aria-label="Review summary">
+            <div>
+              <span id="reviewCompleted">0</span>
+              <small>Finished</small>
+            </div>
+            <div>
+              <span id="reviewActive">0</span>
+              <small>Created</small>
+            </div>
+            <div>
+              <span id="reviewHours">0m</span>
+              <small>Time logged</small>
+            </div>
+            <div>
+              <span id="reviewHigh">0</span>
+              <small>High priority</small>
+            </div>
+          </div>
+
+          <section id="periodDaysPanel" class="period-days-panel" aria-label="Days in selected period">
+            <div class="panel-heading">
+              <h3 id="periodDaysTitle">Days in this week</h3>
+              <small>Pick a date to open its daily review</small>
+            </div>
+            <div id="periodDays" class="period-days"></div>
+          </section>
+
+          <div class="review-grid">
+            <section class="review-panel" aria-label="Period notes">
+              <div class="panel-heading">
+                <h3>Review notes</h3>
+                <small id="notesSaved">Saved automatically</small>
+              </div>
+              <textarea id="reviewNotes" rows="10" placeholder="Wins, lessons, blockers, next steps, or anything you want future-you to remember."></textarea>
+            </section>
+
+            <section class="review-panel" aria-label="Finished work">
+              <div class="panel-heading">
+                <h3>Finished work</h3>
+                <small id="reviewRange">Selected period</small>
+              </div>
+              <div id="reviewList" class="review-list"></div>
+            </section>
+          </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="taskTemplate">
+      <article class="task-card">
+        <button class="check-btn" type="button" aria-label="Mark complete"></button>
+        <div class="task-main">
+          <h3></h3>
+          <div class="meta"></div>
+          <div class="task-log">
+            <label>
+              Time spent
+              <input class="minutes-input" type="number" min="0" step="15" />
+            </label>
+            <label>
+              Work done / notes
+              <textarea class="work-input" rows="2"></textarea>
+            </label>
+          </div>
+        </div>
+        <select class="status-select" aria-label="Task status">
+          <option value="todo">To do</option>
+          <option value="progress">In progress</option>
+          <option value="done">Done</option>
+        </select>
+        <button class="delete-btn" type="button" aria-label="Delete task">&times;</button>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+</html>
